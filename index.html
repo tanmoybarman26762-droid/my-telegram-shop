@@ -16,7 +16,6 @@
             flex-direction: column;
             gap: 10px;
         }
-
         .header-title {
             font-size: 16px;
             font-weight: bold;
@@ -24,10 +23,11 @@
             color: var(--tg-theme-hint-color, #777777);
             text-align: center;
         }
-
-        /* বাটনগুলোর অ্যাডভান্সড ডিজাইন (লেখা বড় হলেও কাটবে না) */
         .btn {
-            display: block;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
             width: 100%;
             padding: 14px;
             font-size: 15px;
@@ -36,19 +36,10 @@
             border: none;
             border-radius: 8px;
             cursor: pointer;
-            text-align: center;
             box-sizing: border-box;
-            transition: opacity 0.2s ease;
-            
-            /* ম্যাজিক লাইন: লেখা বড় হলে কেটে না গিয়ে অটোমেটিক নিচের লাইনে যাবে */
             white-space: normal; 
             word-break: break-word; 
         }
-
-        .btn:active {
-            opacity: 0.8;
-        }
-
         .btn-green { background-color: #4CAF50; }
         .btn-red { background-color: #E53935; }
     </style>
@@ -56,17 +47,14 @@
 <body>
 
     <div class="header-title" id="main-title">🛒 Available Products</div>
-    
     <div id="buttons-container" style="display: flex; flex-direction: column; gap: 10px;"></div>
 
     <script>
         const tg = window.Telegram.WebApp;
-        tg.expand(); // ফুল স্ক্রিন ওপেন হবে
+        tg.expand();
 
-        // URL থেকে পাইথনের পাঠানো ডেটা রিসিভ করা
         const urlParams = new URLSearchParams(window.location.search);
         const productsData = urlParams.get('data');
-
         const container = document.getElementById('buttons-container');
 
         if (productsData) {
@@ -75,16 +63,16 @@
                 
                 products.forEach(product => {
                     const button = document.createElement('button');
-                    button.innerText = product.name;
                     
-                    // স্টক অনুযায়ী সবুজ বা লাল কালার সেট করা
+                    // এই লাইনের মাধ্যমে টেলিগ্রামের প্রিমিয়াম ইমোজি আইডি সরাসরি বাটনে কাজ করবে
+                    button.innerHTML = product.name;
+                    
                     if (product.in_stock) {
                         button.className = 'btn btn-green';
                     } else {
                         button.className = 'btn btn-red';
                     }
                     
-                    // বাটনে ক্লিক করলে টেলিগ্রাম বটের কাছে ডেটা ব্যাক করবে
                     button.addEventListener('click', () => {
                         tg.sendData(JSON.stringify({ selected_product: product.name }));
                         tg.close(); 
@@ -95,8 +83,6 @@
             } catch (e) {
                 document.getElementById('main-title').innerText = "Error loading products!";
             }
-        } else {
-            document.getElementById('main-title').innerText = "No products found!";
         }
     </script>
 </body>
